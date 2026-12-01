@@ -4,7 +4,7 @@
     <parent>
         <artifactId>droid-parent</artifactId>
         <groupId>uk.gov.nationalarchives</groupId>
-        <version>6.9.14-SNAPSHOT</version>
+        <version>6.9.15-SNAPSHOT</version>
         <relativePath>../droid-parent</relativePath>
     </parent>
     
@@ -21,7 +21,7 @@
     </scm>
 
     <properties>
-        <openhtml.version>1.1.83</openhtml.version>
+        <openhtml.version>1.1.117</openhtml.version>
     </properties>
   
     <build>
@@ -95,11 +95,6 @@
         <dependency>
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
-            <version>${openhtml.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.openhtmltopdf</groupId>
-            <artifactId>openhtmltopdf-core</artifactId>
             <version>${openhtml.version}</version>
         </dependency>
         <dependency>
