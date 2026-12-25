@@ -236,12 +236,21 @@ public class DroidAPITest {
     @ParameterizedTest
     @MethodSource("noFileExtensionUris")
     public void should_report_extension_only_match_if_extension_is_provided(URI uri) throws IOException {
-        List<DroidAPI.APIResult> results = api.submit(uri, "docx");
+        List<DroidAPI.APIResult> results = api.submit(uri, "txt");
 
+        assertThat(results.getFirst().identificationResults(), hasSize(1));
         DroidAPI.APIIdentificationResult result = results.getFirst().identificationResults().getFirst();
-        assertThat(result.extension(), is("docx"));
+        assertThat(result.extension(), is("txt"));
         assertThat(result.method(), is(IdentificationMethod.EXTENSION));
-        assertThat(result.puid(), is("fmt/494"));
+        assertThat(result.puid(), is("x-fmt/111"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("noFileExtensionUris")
+    public void should_not_infer_a_container_format_from_a_supplied_extension(URI uri) throws IOException {
+        List<DroidAPI.APIResult> results = api.submit(uri, "docx");
+        assertThat(results, hasSize(1));
+        assertThat(results.getFirst().identificationResults(), hasSize(0));
     }
 
     static Stream<URI> docxWithoutExtensionUris() {return getUris("src/test/resources/word97");}

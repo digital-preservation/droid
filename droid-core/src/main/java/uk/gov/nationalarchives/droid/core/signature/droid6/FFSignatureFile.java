@@ -99,6 +99,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -303,14 +304,15 @@ public class FFSignatureFile extends SimpleElement {
             //    Therefore, remove it from the tentative extensions lists,
             //    if it ever existed there.  
             for (String extension : format.getExtensions()) {
-                List<FileFormat> tentativeFormatsForExtension = tentativeFormats.get(extension);
+                final String key = extensionKey(extension);
+                List<FileFormat> tentativeFormatsForExtension = tentativeFormats.get(key);
                 if (tentativeFormatsForExtension != null) {
                     tentativeFormatsForExtension.remove(format);
                     // 5.  If there are no more file formats defined
                     //     for this extension, remove the entry entirely
                     //     so it is consistent with how it was built.
                     if (tentativeFormatsForExtension.size() == 0) {
-                        tentativeFormats.remove(extension);
+                        tentativeFormats.remove(key);
                     }
                 }
             }
@@ -395,6 +397,10 @@ public class FFSignatureFile extends SimpleElement {
     
     
 
+    private static String extensionKey(final String extension) {
+        return extension.toUpperCase(Locale.ROOT);
+    }
+
     /**
      * Maps a format against its extensions, if it doesn't
      * have any other signature defined for it.
@@ -408,7 +414,7 @@ public class FFSignatureFile extends SimpleElement {
     private void addTentativeFormat(final FileFormat tentativeFormat) {
         final int numExtensions = tentativeFormat.getNumExtensions();
         for (int iExtension = 0; iExtension < numExtensions; iExtension++) {
-            final String extension = tentativeFormat.getExtension(iExtension).toUpperCase();
+            final String extension = extensionKey(tentativeFormat.getExtension(iExtension));
             List<FileFormat> formatList = tentativeFormats.get(extension);
             if (formatList == null) {
                 formatList = new ArrayList<FileFormat>();
@@ -427,7 +433,7 @@ public class FFSignatureFile extends SimpleElement {
     private void addExtensions(final FileFormat format) {
         final int numExtensions = format.getNumExtensions();
         for (int iExtension = 0; iExtension < numExtensions; iExtension++) {
-            final String extension = format.getExtension(iExtension).toUpperCase();
+            final String extension = extensionKey(format.getExtension(iExtension));
             List<FileFormat> formatList = formatsForExtension.get(extension);
             if (formatList == null) {
                 formatList = new ArrayList<FileFormat>();
@@ -444,7 +450,7 @@ public class FFSignatureFile extends SimpleElement {
      * @return A list of file formats for this extension with no other signature defined.
      */
     public List<FileFormat> getTentativeFormatsForExtension(final String extension) {
-        return tentativeFormats.get(extension.toUpperCase());
+        return tentativeFormats.get(extensionKey(extension));
     }
 
     /**
@@ -454,7 +460,7 @@ public class FFSignatureFile extends SimpleElement {
      * @return A list of file formats for this extension.
      */
     public List<FileFormat> getFileFormatsForExtension(final String extension) {
-        return formatsForExtension.get(extension.toUpperCase());
+        return formatsForExtension.get(extensionKey(extension));
     }
    
 
