@@ -218,7 +218,7 @@ public class TemplateBasedDataWriter extends FormattedDataWriter{
                 columnValue = toFilePath(node.getUri());
                 break;
             case WriterConstants.HEADER_NAME_NAME:
-                columnValue = toFileName(metaData.getName());
+                columnValue = toFileName(metaData.getName(), node.getUri());
                 break;
             case WriterConstants.HEADER_NAME_METHOD:
                 columnValue = nullSafeName(metaData.getIdentificationMethod());

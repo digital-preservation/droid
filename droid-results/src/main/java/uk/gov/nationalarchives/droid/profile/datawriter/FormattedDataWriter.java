@@ -89,6 +89,20 @@ public abstract  class FormattedDataWriter {
         return FilenameUtils.getName(name);
     }
 
+    protected static String toFileName(String name, URI uri) {
+        // A backslash in a file URI's last path segment is part of the name.
+        // Keep treating it as a separator in archive entries and Windows paths.
+        if (name != null && name.indexOf('\\') >= 0 && uri != null
+                && WriterConstants.FILE_URI_SCHEME.equals(uri.getScheme())) {
+            String leaf = name.substring(name.lastIndexOf('/') + 1);
+            String path = uri.getPath();
+            if (path != null && (path.endsWith('/' + leaf) || path.endsWith('/' + leaf + '/'))) {
+                return leaf;
+            }
+        }
+        return toFileName(name);
+    }
+
     private int countCharactersAtEndOfFileUri(URI uri, String character) {
         String uriString = uri.toString();
         int count = 0;
