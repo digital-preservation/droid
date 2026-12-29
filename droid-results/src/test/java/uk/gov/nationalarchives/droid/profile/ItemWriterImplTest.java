@@ -170,6 +170,69 @@ public class ItemWriterImplTest {
     }
 
     @Test
+    public void should_preserve_backslashes_in_file_names() throws IOException {
+        Assume.assumeTrue(isNotWindows());
+        File file = new File("/my/file\\with\\backslash.txt");
+        ProfileResourceNode node = buildProfileResourceNode(1, 1000L, file.toURI());
+        node.getMetaData().setName(file.getName());
+        node.addFormatIdentification(buildFormat(1));
+
+        try (StringWriter writer = new StringWriter()) {
+            itemWriter.setOptions(ExportOptions.ONE_ROW_PER_FILE);
+            itemWriter.setColumnsToWrite("FILE_PATH NAME");
+            itemWriter.open(writer);
+            itemWriter.write(List.of(node));
+            itemWriter.close();
+
+            assertEquals(toCsvRow(new String[]{file.getPath(), file.getName()}),
+                    writer.toString().split(LINE_SEPARATOR)[1]);
+        }
+    }
+
+    @Test
+    public void should_preserve_backslashes_in_folder_names_in_json_templates() throws IOException {
+        Assume.assumeTrue(isNotWindows());
+        File folder = new File("/my/dir\\name");
+        URI uri = URI.create("file:/my/dir%5Cname/");
+        ProfileResourceNode node = buildProfileResourceNode(1, null, uri);
+        node.getMetaData().setResourceType(ResourceType.FOLDER);
+        node.getMetaData().setName(folder.getPath());
+
+        ExportTemplate template = mock(ExportTemplate.class);
+        ExportTemplateColumnDef name = getMockColumnDef("NAME", "Name", ExportTemplateColumnDef.ColumnType.ProfileResourceNode);
+        when(template.getColumnOrderMap()).thenReturn(Map.of(0, name));
+
+        try (StringWriter writer = new StringWriter()) {
+            itemWriter.setOutputOptions(ExportOutputOptions.JSON_OUTPUT);
+            itemWriter.setOptions(ExportOptions.ONE_ROW_PER_FILE);
+            itemWriter.setExportTemplate(template);
+            itemWriter.open(writer);
+            itemWriter.write(List.of(node));
+            itemWriter.close();
+
+            assertEquals(folder.getName(), new ObjectMapper().readTree(writer.toString()).get(0).get("Name").asText());
+        }
+    }
+
+    @Test
+    public void should_keep_only_the_file_name_for_archive_paths() throws IOException {
+        URI uri = URI.create("zip:file:///my/archive.zip!/dir/file.txt");
+        ProfileResourceNode node = buildProfileResourceNode(1, 1000L, uri);
+        node.getMetaData().setName("dir\\file.txt");
+        node.addFormatIdentification(buildFormat(1));
+
+        try (StringWriter writer = new StringWriter()) {
+            itemWriter.setOptions(ExportOptions.ONE_ROW_PER_FILE);
+            itemWriter.setColumnsToWrite("NAME");
+            itemWriter.open(writer);
+            itemWriter.write(List.of(node));
+            itemWriter.close();
+
+            assertEquals(toCsvRow(new String[]{"file.txt"}), writer.toString().split(LINE_SEPARATOR)[1]);
+        }
+    }
+
+    @Test
     public void should_write_node_file_name_with_space_at_the_end() throws IOException {
         //Windows cannot have a file with trailing spaces, so this test is not applicable for Windows.
         Assume.assumeFalse("Test not applicable on Windows", SystemUtils.IS_OS_WINDOWS);

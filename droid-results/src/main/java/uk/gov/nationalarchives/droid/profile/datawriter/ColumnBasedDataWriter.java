@@ -167,7 +167,7 @@ public class ColumnBasedDataWriter extends FormattedDataWriter {
         addEntry(objectNode, WriterConstants.HEADER_NAME_PARENT_ID, resourceNode.getParentId());
         addEntry(objectNode, WriterConstants.HEADER_NAME_URI, DroidUrlFormat.format(resourceNode.getUri()));
         addEntry(objectNode, WriterConstants.HEADER_NAME_FILE_PATH, toFilePath(resourceNode.getUri()));
-        addEntry(objectNode, WriterConstants.HEADER_NAME_NAME, toFileName(metaData.getName()));
+        addEntry(objectNode, WriterConstants.HEADER_NAME_NAME, toFileName(metaData.getName(), resourceNode.getUri()));
         addEntry(objectNode, WriterConstants.HEADER_NAME_METHOD, nullSafeName(metaData.getIdentificationMethod()));
         addEntry(objectNode, WriterConstants.HEADER_NAME_STATUS, metaData.getNodeStatus().getStatus());
         addEntry(objectNode, WriterConstants.HEADER_NAME_SIZE, metaData.getSize());
@@ -185,7 +185,7 @@ public class ColumnBasedDataWriter extends FormattedDataWriter {
         addColumn(row, WriterConstants.HEADER_NAME_PARENT_ID, nullSafeNumber(node.getParentId()));
         addColumn(row, WriterConstants.HEADER_NAME_URI, DroidUrlFormat.format(node.getUri()));
         addColumn(row, WriterConstants.HEADER_NAME_FILE_PATH, toFilePath(node.getUri()));
-        addColumn(row, WriterConstants.HEADER_NAME_NAME, toFileName(metaData.getName()));
+        addColumn(row, WriterConstants.HEADER_NAME_NAME, toFileName(metaData.getName(), node.getUri()));
         addColumn(row, WriterConstants.HEADER_NAME_METHOD, nullSafeName(metaData.getIdentificationMethod()));
         addColumn(row, WriterConstants.HEADER_NAME_STATUS, metaData.getNodeStatus().getStatus());
         addColumn(row, WriterConstants.HEADER_NAME_SIZE, nullSafeNumber(metaData.getSize()));
